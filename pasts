@@ -1,0 +1,276 @@
+Estrutura de Pastas
+.
+BancoHeranca/
+ ├── Banco.java
+ ├── ContaCorrente.java
+ ├── ContaPoupanca.java
+ ├── ContaEspecial.java
+ └── Main.java
+.
+Arquivo de ContaCorrente.java
+.
+public class ContaCorrente {
+    private String numero;
+    protected double saldo;
+
+    public ContaCorrente(String numero, double saldo) {
+        this.numero = numero;
+        this.saldo = saldo;
+    }
+
+    public void depositar(double valor) {
+        saldo += valor;
+    }
+
+    public boolean sacar(double valor) {
+        if (valor <= saldo) {
+            saldo -= valor;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean transferir(ContaCorrente destino, double valor) {
+        if (sacar(valor)) {
+            destino.depositar(valor);
+            return true;
+        }
+        return false;
+    }
+
+    public String getNumero() {
+        return numero;
+    }
+
+    public double getSaldo() {
+        return saldo;
+    }
+.
+Arquivo ContaPoupanca.java
+.
+public class ContaPoupanca extends ContaCorrente {
+    private static final double TAXA_JUROS = 0.01;
+
+    public ContaPoupanca(String numero, double saldo) {
+        super(numero, saldo);
+    }
+
+    public void renderJuros() {
+        double juros = getSaldo() * TAXA_JUROS;
+        depositar(juros);
+    }
+}
+.
+Arquivo ContaEspecial.java
+.
+public class ContaEspecial extends ContaCorrente {
+    private static final double LIMITE_CREDITO = 1000;
+
+    public ContaEspecial(String numero, double saldo) {
+        super(numero, saldo);
+    }
+
+    @Override
+    public boolean sacar(double valor) {
+        if (valor <= getSaldo() + LIMITE_CREDITO) {
+            setSaldo(getSaldo() - valor);
+            return true;
+        }
+        return false;
+    }
+}
+.
+Arquivo Banco.java
+.
+import java.util.ArrayList;
+
+public class Banco {
+    private ArrayList<ContaCorrente> contas;
+
+    public Banco() {
+        contas = new ArrayList<>();
+    }
+
+    public void adicionarConta(ContaCorrente conta) {
+        contas.add(conta);
+    }
+
+    public ContaCorrente buscarConta(String numero) {
+        for (ContaCorrente c : contas) {
+            if (c.getNumero().equals(numero)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    public void listarContas() {
+        for (ContaCorrente c : contas) {
+            System.out.println("Conta: " + c.getNumero() + " | Saldo: " + c.getSaldo());
+        }
+    }
+}
+.
+Arquivo Main.java (sem menu interativo)
+,
+public class Main {
+    public static void main(String[] args) {
+        Banco banco = new Banco();
+
+        ContaCorrente cc = new ContaCorrente("001", 500);
+        ContaPoupanca cp = new ContaPoupanca("002", 1000);
+        ContaEspecial ce = new ContaEspecial("003", 200);
+
+        banco.adicionarConta(cc);
+        banco.adicionarConta(cp);
+        banco.adicionarConta(ce);
+
+        cp.renderJuros();
+        System.out.println("Saldo conta poupanca: " + cp.getSaldo());
+
+        ce.sacar(1100); // permitido até limite de crédito
+        System.out.println("Saldo conta especial: " + ce.getSaldo());
+
+        cc.transferir(cp, 100);
+        System.out.println("Saldo conta corrente: " + cc.getSaldo());
+
+        banco.listarContas();
+    }
+}
+.
+Arquivo main (com menu)
+.
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Banco banco = new Banco();
+        int opcao;
+
+        do {
+            System.out.println("\n=== MENU BANCO ===");
+            System.out.println("1 - Criar Conta Corrente");
+            System.out.println("2 - Criar Conta Poupança");
+            System.out.println("3 - Criar Conta Especial");
+            System.out.println("4 - Depositar");
+            System.out.println("5 - Sacar");
+            System.out.println("6 - Transferir");
+            System.out.println("7 - Render Juros (Poupança)");
+            System.out.println("8 - Listar Contas");
+            System.out.println("0 - Sair");
+            System.out.print("Escolha: ");
+            opcao = sc.nextInt();
+
+            switch (opcao) {
+                case 1: {
+                    System.out.print("Número da conta: ");
+                    String numero = sc.next();
+                    System.out.print("Saldo inicial: ");
+                    double saldo = sc.nextDouble();
+                    banco.adicionarConta(new ContaCorrente(numero, saldo));
+                    System.out.println("Conta Corrente criada com sucesso!");
+                    break;
+                }
+                case 2: {
+                    System.out.print("Número da conta: ");
+                    String numero = sc.next();
+                    System.out.print("Saldo inicial: ");
+                    double saldo = sc.nextDouble();
+                    banco.adicionarConta(new ContaPoupanca(numero, saldo));
+                    System.out.println("Conta Poupança criada com sucesso!");
+                    break;
+                }
+                case 3: {
+                    System.out.print("Número da conta: ");
+                    String numero = sc.next();
+                    System.out.print("Saldo inicial: ");
+                    double saldo = sc.nextDouble();
+                    banco.adicionarConta(new ContaEspecial(numero, saldo));
+                    System.out.println("Conta Especial criada com sucesso!");
+                    break;
+                }
+                case 4: {
+                    System.out.print("Número da conta: ");
+                    String numero = sc.next();
+                    ContaCorrente conta = banco.buscarConta(numero);
+                    if (conta != null) {
+                        System.out.print("Valor do depósito: ");
+                        double valor = sc.nextDouble();
+                        conta.depositar(valor);
+                        System.out.println("Depósito realizado!");
+                    } else {
+                        System.out.println("Conta não encontrada!");
+                    }
+                    break;
+                }
+                case 5: {
+                    System.out.print("Número da conta: ");
+                    String numero = sc.next();
+                    ContaCorrente conta = banco.buscarConta(numero);
+                    if (conta != null) {
+                        System.out.print("Valor do saque: ");
+                        double valor = sc.nextDouble();
+                        if (conta.sacar(valor)) {
+                            System.out.println("Saque realizado!");
+                        } else {
+                            System.out.println("Saldo insuficiente!");
+                        }
+                    } else {
+                        System.out.println("Conta não encontrada!");
+                    }
+                    break;
+                }
+                case 6: {
+                    System.out.print("Número da conta origem: ");
+                    String origem = sc.next();
+                    System.out.print("Número da conta destino: ");
+                    String destino = sc.next();
+                    ContaCorrente contaOrigem = banco.buscarConta(origem);
+                    ContaCorrente contaDestino = banco.buscarConta(destino);
+                    if (contaOrigem != null && contaDestino != null) {
+                        System.out.print("Valor da transferência: ");
+                        double valor = sc.nextDouble();
+                        if (contaOrigem.transferir(contaDestino, valor)) {
+                            System.out.println("Transferência realizada!");
+                        } else {
+                            System.out.println("Saldo insuficiente!");
+                        }
+                    } else {
+                        System.out.println("Conta origem ou destino não encontrada!");
+                    }
+                    break;
+                }
+                case 7: {
+                    System.out.print("Número da conta poupança: ");
+                    String numero = sc.next();
+                    ContaCorrente conta = banco.buscarConta(numero);
+                    if (conta instanceof ContaPoupanca) {
+                        ((ContaPoupanca) conta).renderJuros();
+                        System.out.println("Juros aplicados!");
+                    } else {
+                        System.out.println("Conta não é poupança!");
+                    }
+                    break;
+                }
+                case 8:
+                    banco.listarContas();
+                    break;
+                case 0:
+                    System.out.println("Saindo...");
+                    break;
+                default:
+                    System.out.println("Opção inválida!");
+            }
+
+        } while (opcao != 0);
+
+        sc.close();
+    }
+}
+.
+Pronto p compilar com
+.
+javac *.java
+java Main
+.
