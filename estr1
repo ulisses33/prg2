@@ -1,0 +1,131 @@
+/*
+Trabalho Estrutura de Dados 1 - Questão 1
+Autores: Nome1, Nome2
+*/
+
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+int main() {
+    queue<string> homens;
+    queue<string> mulheres;
+
+    // Lista de pessoas (nome + sexo)
+    string nomes[] = {"Joana", "Francisco", "João", "Samuel", "Maria", "Davi", "Christiano", "Beatriz"};
+    char sexos[]   = {'M', 'H', 'H', 'H', 'M', 'H', 'H', 'M'};
+
+    int n = 8;
+    for (int i = 0; i < n; i++) {
+        string nome = nomes[i];
+        char sexo = sexos[i];
+
+        if (sexo == 'H') {
+            if (!mulheres.empty()) {
+                string mulher = mulheres.front();
+                mulheres.pop();
+                cout << "Par: " << mulher << " e " << nome << endl;
+            } else {
+                homens.push(nome);
+            }
+        } else { // Mulher
+            if (!homens.empty()) {
+                string homem = homens.front();
+                homens.pop();
+                cout << "Par: " << nome << " e " << homem << endl;
+            } else {
+                mulheres.push(nome);
+            }
+        }
+    }
+
+    cout << "—-----------------------------------------------------" << endl;
+    if (!homens.empty()) {
+        cout << homens.size() << " homens esperam para dançar" << endl;
+    }
+    if (!mulheres.empty()) {
+        cout << mulheres.size() << " mulheres esperam para dançar" << endl;
+    }
+
+    return 0;
+}
+.
+Saida esperada
+.
+Par: Joana e Francisco
+Par: Maria e João
+Par: Beatriz e Samuel
+—-----------------------------------------------------
+2 homens esperam para dançar
+.
+
+/*
+Trabalho Estrutura de Dados 1 - Questão 2
+Autores: Nome1, Nome2
+*/
+
+#include <iostream>
+#include <queue>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+    srand(time(0)); // inicializa aleatório
+    queue<string> fila;
+
+    // Cria clientes iniciais
+    for (int i = 1; i <= 10; i++) {
+        fila.push("Cliente " + to_string(i));
+    }
+
+    int tempo = 1; // minutos
+    while (tempo <= 15 && !fila.empty()) {
+        cout << "\nMinuto " << tempo << endl;
+
+        string cliente = fila.front();
+        fila.pop();
+
+        cout << "Atendendo " << cliente << endl;
+
+        // 1 em 4 chance de faltar documentação
+        bool temDoc = (rand() % 4 != 0);
+
+        if (temDoc) {
+            cout << cliente << " foi atendido com sucesso!" << endl;
+        } else {
+            cout << cliente << " NÃO tinha documentação e voltou para o fim da fila!" << endl;
+            fila.push(cliente);
+        }
+
+        // Mostrar fila atual
+        cout << "Fila atual: ";
+        queue<string> copia = fila; // cópia só para exibir
+        while (!copia.empty()) {
+            cout << copia.front() << " ";
+            copia.pop();
+        }
+        cout << endl;
+
+        tempo++;
+    }
+
+    return 0;
+}
+.
+Saida esperada (aleatoria)
+.
+Minuto 1
+Atendendo Cliente 1
+Cliente 1 foi atendido com sucesso!
+Fila atual: Cliente 2 Cliente 3 Cliente 4 Cliente 5 Cliente 6 Cliente 7 Cliente 8 Cliente 9 Cliente 10 
+
+Minuto 2
+Atendendo Cliente 2
+Cliente 2 NÃO tinha documentação e voltou para o fim da fila!
+Fila atual: Cliente 3 Cliente 4 Cliente 5 Cliente 6 Cliente 7 Cliente 8 Cliente 9 Cliente 10 Cliente 2
+.
+prontos para compilar e rodar no Replit.
+Basta criar dois projetos separados no Replit (um para cada questão) e colar os códigos.
